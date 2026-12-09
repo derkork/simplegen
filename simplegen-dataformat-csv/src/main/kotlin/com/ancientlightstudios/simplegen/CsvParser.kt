@@ -32,7 +32,7 @@ class CsvParser : DataParser {
 
             // if stripBom is set to true, we need to strip the BOM from the stream
             val strippedStream = if (booleanOrDefault(mergedSettings["stripBom"], true)) {
-                BOMInputStream(stream)
+                BOMInputStream.builder().setInputStream(stream).get()
             } else {
                 stream
             }

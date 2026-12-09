@@ -96,6 +96,13 @@
                                         <exclude>META-INF/MANIFEST.MF</exclude>
                                     </excludes>
                                 </filter>
+                                <filter>
+                                    <!-- jinjava embeds a relocated jsoup, its metadata would clash with the real jsoup -->
+                                    <artifact>com.hubspot.jinjava:jinjava</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/maven/org.jsoup/**</exclude>
+                                    </excludes>
+                                </filter>
                             </filters>
                             <transformers>
                                 <!-- Keep the license texts and notices of all bundled libraries -->
