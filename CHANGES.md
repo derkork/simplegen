@@ -3,19 +3,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-## [Unreleased]
-### Fixed
-- Glob patterns given as a plain string in `data` (e.g. `- data/**/*.yml`) work again. Since 3.1.0 a plain string was only resolved as a single file, so glob patterns silently yielded no data. A plain string is now resolved as a single file first and used as an include pattern if no such file exists.
-
-- The all-in-one bundle no longer contains duplicate classes (several ASM versions, `javax.annotation` twice). License and notice files of all bundled libraries are now kept.
+## [6.0.0] - 2026-12-09
+### Breaking changes
+- The `title` filter now works like in Python's Jinja2 and lowercases everything but the first letter of each word. `someString | title` now gives `Somestring` instead of `SomeString`. If you use `title` to build identifiers, e.g. getter and setter names, switch to the `case` filter: `someString | case('lower-camel', 'upper-camel')` gives `SomeString`. This comes from the Jinjava update listed under Security.
+- With `trimBlocks` and `lstripBlocks` enabled, generated files can contain fewer blank lines and different line endings than before. The generated code is otherwise the same, but please review your generated files after updating. This also comes from the Jinjava update.
+- Extensions written in Kotlin against `simplegen-api` now need a Kotlin compiler that can read Kotlin 2.5 metadata. Extensions written in Java are not affected.
 
 ### Changed
-- **Jinjava has been updated from 2.5.4 to 2.7.6** to fix a critical security issue (GHSA-gjx9-j8f8-7j74). This changes the output of some templates:
-  - The `title` filter now behaves like in Python's Jinja2 and lowercases everything but the first letter of each word, so `someString | title` gives `Somestring` instead of `SomeString`. To convert identifiers, use the `case` filter, e.g. `someString | case('lower-camel', 'upper-camel')` gives `SomeString`.
-  - With `trimBlocks` and `lstripBlocks` enabled, generated files can contain fewer blank lines and different line endings than before. Please review the generated files after updating.
-- Updated dependencies: Jackson 2.18.11, Guava 33.7.2-jre, Woodstox 5.4.0, json-path 2.10.0, jsoup 1.23.2, commons-io 2.14.0, Kotlin 2.5.0.
-- Extensions written in Kotlin against `simplegen-api` need a Kotlin compiler that can read Kotlin 2.5 metadata. Extensions written in Java are not affected.
-- SimpleGen still runs on Java 8.
+- SimpleGen is now built with Kotlin 2.5.0. It still runs on Java 8.
+
+### Fixed
+- Glob patterns given as a plain string in `data` (e.g. `- data/**/*.yml`) work again. Since 3.1.0 a plain string was only resolved as a single file, so glob patterns silently yielded no data. A plain string is now resolved as a single file first and used as an include pattern if no such file exists. If your configuration contains such a pattern, its files are now loaded again, which can change your generated output.
+- The all-in-one bundle no longer contains duplicate classes (several ASM versions, `javax.annotation` twice). License and notice files of all bundled libraries are now kept.
+
+### Security
+- Updated Jinjava from 2.5.4 to 2.7.6 to fix a critical security issue (GHSA-gjx9-j8f8-7j74). This update causes the breaking changes to the `title` filter and to whitespace handling listed above.
+- Updated dependencies with known vulnerabilities: Jackson 2.18.11, Guava 33.7.2-jre, json-path 2.10.0, jsoup 1.23.2, commons-io 2.14.0, Woodstox 5.4.0.
 
 ## [5.1.0] 2022-12-19
 ### Added
