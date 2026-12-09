@@ -3,12 +3,12 @@
 	{{ nullable(nullable) }}
 	private {{ type }} {{ name }};
 
-	public void set{{ name | title }}({{ nullable(nullable) }} {{type}} value) {
+	public void set{{ name | case('lower-camel', 'upper-camel') }}({{ nullable(nullable) }} {{type}} value) {
 		this.{{ name }} = value;
 	}
 
 	{{ nullable(nullable) }}
-	public {{ type }} get{{ name | title }}() {
+	public {{ type }} get{{ name | case('lower-camel', 'upper-camel') }}() {
 		return this.{{ name }};
 	}
 {%- endmacro %}

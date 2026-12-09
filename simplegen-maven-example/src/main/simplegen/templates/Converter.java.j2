@@ -14,7 +14,7 @@ public class {{ node.name }}Converter
 		{{ node.name }}View result = new {{ node.name }}View();
 		{% for prop in node.properties %}
 			{% if prop.viewable %}
-				result.set{{ prop.name | title }}(input.get{{ prop.name | title}}());
+				result.set{{ prop.name | case('lower-camel', 'upper-camel') }}(input.get{{ prop.name | case('lower-camel', 'upper-camel') }}());
 			{% endif %}
 		{% endfor %}
 		return result;
