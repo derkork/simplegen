@@ -16,6 +16,7 @@ class CsvParser : DataParser {
 
     override fun init(configuration: Map<String, Any>) {
         // csv settings are map below the "csv" key in the configuration
+        @Suppress("UNCHECKED_CAST")
         settings = configuration["csv"] as? Map<String, Any> ?: mapOf()
     }
 
