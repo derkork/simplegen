@@ -3,19 +3,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-## [Unreleased]
-### Fixed
-- Glob patterns given as a plain string in `data` (e.g. `- data/**/*.yml`) work again. Since 3.1.0 a plain string was only resolved as a single file, so glob patterns silently yielded no data. A plain string is now resolved as a single file first and used as an include pattern if no such file exists.
-
-- The all-in-one bundle no longer contains duplicate classes (several ASM versions, `javax.annotation` twice). License and notice files of all bundled libraries are now kept.
+## [6.0.0] - 2026-12-09
+### Breaking changes
+- The `title` filter now works like in Python's Jinja2 and lowercases everything but the first letter of each word. `someString | title` now gives `Somestring` instead of `SomeString`. If you use `title` to build identifiers, e.g. getter and setter names, switch to the `case` filter: `someString | case('lower-camel', 'upper-camel')` gives `SomeString`. This comes from the Jinjava update listed under Security.
+- With `trimBlocks` and `lstripBlocks` enabled, generated files can contain fewer blank lines and different line endings than before. The generated code is otherwise the same, but please review your generated files after updating. This also comes from the Jinjava update.
+- Extensions written in Kotlin against `simplegen-api` now need a Kotlin compiler that can read Kotlin 2.5 metadata. Extensions written in Java are not affected.
 
 ### Changed
-- **Jinjava has been updated from 2.5.4 to 2.7.6** to fix a critical security issue (GHSA-gjx9-j8f8-7j74). This changes the output of some templates:
-  - The `title` filter now behaves like in Python's Jinja2 and lowercases everything but the first letter of each word, so `someString | title` gives `Somestring` instead of `SomeString`. To convert identifiers, use the `case` filter, e.g. `someString | case('lower-camel', 'upper-camel')` gives `SomeString`.
-  - With `trimBlocks` and `lstripBlocks` enabled, generated files can contain fewer blank lines and different line endings than before. Please review the generated files after updating.
-- Updated dependencies: Jackson 2.18.11, Guava 33.7.2-jre, Woodstox 5.4.0, json-path 2.10.0, jsoup 1.23.2, commons-io 2.14.0, Kotlin 2.5.0.
-- Extensions written in Kotlin against `simplegen-api` need a Kotlin compiler that can read Kotlin 2.5 metadata. Extensions written in Java are not affected.
-- SimpleGen still runs on Java 8.
+- SimpleGen is now built with Kotlin 2.5.0. It still runs on Java 8.
+
+### Fixed
+- Glob patterns given as a plain string in `data` (e.g. `- data/**/*.yml`) work again. Since 3.1.0 a plain string was only resolved as a single file, so glob patterns silently yielded no data. A plain string is now resolved as a single file first and used as an include pattern if no such file exists. If your configuration contains such a pattern, its files are now loaded again, which can change your generated output.
+- The all-in-one bundle no longer contains duplicate classes (several ASM versions, `javax.annotation` twice). License and notice files of all bundled libraries are now kept.
+
+### Security
+- Updated Jinjava from 2.5.4 to 2.7.6 to fix a critical security issue (GHSA-gjx9-j8f8-7j74). This update causes the breaking changes to the `title` filter and to whitespace handling listed above.
+- Updated dependencies with known vulnerabilities: Jackson 2.18.11, Guava 33.7.2-jre, json-path 2.10.0, jsoup 1.23.2, commons-io 2.14.0, Woodstox 5.4.0.
 
 ## [5.1.0] 2022-12-19
 ### Added
@@ -56,8 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SimplegGen now gives better error/warning messages for a variety of cases.
 
 ## [5.0.0] - 2022-11-28
-### Changed
-- **Breaking change**: The [HTML](simplegen-dataformat-html/README.md) parser no longer tries to merge parsed HTML files as this doesn't make sense for HTML files. Instead, it will return a list of parsed HTML files. This is a breaking change because the output of the HTML parser is now a list instead of a single object. 
+### Breaking changes
+- The [HTML](simplegen-dataformat-html/README.md) parser no longer tries to merge parsed HTML files as this doesn't make sense for HTML files. Instead, it will return a list of parsed HTML files. This is a breaking change because the output of the HTML parser is now a list instead of a single object. 
 
 ### Added
 - The HTML parser can now add the nested HTML subtree to the parsed data under the `@nestedHtml` property. This is useful if you want to get the full text of an HTML element including all nested elements. This is disabled by default and can be enabled by setting the `extractNestedHtml` option to `true`.
@@ -68,11 +71,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ## [4.0.0] - 2022-11-25
-### Added
-- Added support for parsing [HTML](simplegen-dataformat-html/README.md) files.
-
-### Changed
-- **Breaking change**: The `resultPath` configuration option of the CSV parsing module has moved up one level and is now available for all data formats. This allows you to control where parsed data is mounted in the data tree:
+### Breaking changes
+- The `resultPath` configuration option of the CSV parsing module has moved up one level and is now available for all data formats. This allows you to control where parsed data is mounted in the data tree:
   ```yaml
   # before
   data:
@@ -87,6 +87,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
       mimeType: text/csv
       resultPath: some_data
   ```
+
+### Added
+- Added support for parsing [HTML](simplegen-dataformat-html/README.md) files.
+
 ### Fixed
 - Fixed a problem where the template engine could not load error messages when being run in the Maven plugin. This would lead to a less than helpful error message when a template error occurred.
 
@@ -119,26 +123,8 @@ transformations:
 * When the `nodes` property is missing or invalid, a more helpful error message is now printed. (fixes [#32](https://github.com/derkork/simplegen/issues/32)).
 
 ## [3.0.0] 2022-05-31
-### Added
-* You can now specify inline data directly in `config.yml`. This is useful if you use multi-stage code generation (e.g. generate a `config.yml` and then run SimpleGen on the generated configuration) or if you just have a simple generation need and don't want to use extra data files to have all generation settings in one place.
-
-  ```yaml
-  transformations:
-    - data:
-      - inline:
-          this: is
-          inline: data
-          it:
-            - can 
-            - be 
-            - arbitrarily
-            - nested: yaml         
-  ```
-
-  Note that inline data always needs to be a map. Inline data can be mixed with all other data input, so you can mix it with YAML files, TOML files or XML files.
-
-### Changed
-* **Breaking Change**: You can now configure nested interpretation in the template engine. With nested interpretation the template engine will re-evaluate the result of an expression until there is no more Jinja code in it. 
+### Breaking changes
+* You can now configure nested interpretation in the template engine. With nested interpretation the template engine will re-evaluate the result of an expression until there is no more Jinja code in it. 
 
   ```jinja2
   {% macro build_expression(value) %}
@@ -166,6 +152,24 @@ transformations:
     nestedInterpretationEnabled: true
   ```
   Before this setting was introduced, this was always enabled. I chose to disable it by default because it has a lot of sometimes puzzling side-effects and it has security implications if you run the code generator on input you do not have under control.
+
+### Added
+* You can now specify inline data directly in `config.yml`. This is useful if you use multi-stage code generation (e.g. generate a `config.yml` and then run SimpleGen on the generated configuration) or if you just have a simple generation need and don't want to use extra data files to have all generation settings in one place.
+
+  ```yaml
+  transformations:
+    - data:
+      - inline:
+          this: is
+          inline: data
+          it:
+            - can 
+            - be 
+            - arbitrarily
+            - nested: yaml         
+  ```
+
+  Note that inline data always needs to be a map. Inline data can be mixed with all other data input, so you can mix it with YAML files, TOML files or XML files.
 
 ### Security
 * Updated various library dependencies to mitigate security issues.
@@ -203,11 +207,9 @@ transformations:
 * Updated `ant` and `guava` dependencies to mitigate security issues.
 
 ## [2.0.0] - 2020-02-10
-### Added
-* Due to the migration to GraalVM there is now a `console.log` command available inside the JavaScript filters which can be used to output debug information ([#19](https://github.com/derkork/simplegen/issues/19))
-### Changed
-* **Breaking Change**: SimpleGen now uses GraalVM instead of Nashorn for evaluating custom script filters ([#18](https://github.com/derkork/simplegen/issues/18)). For most filters this should be a drop-in-replacement however some filters may not work anymore. See the [Nashorn Migration Guide](https://github.com/graalvm/graaljs/blob/master/docs/user/NashornMigrationGuide.md) for details. Nashorn compatibility mode is enabled.
-* **Breaking Change**: The second argument for script filters is no longer an instance of `com.hubspot.jinjava.interpret.JinjavaInterpreter` but rather a function which allows you to resolve template variables: 
+### Breaking changes
+* SimpleGen now uses GraalVM instead of Nashorn for evaluating custom script filters ([#18](https://github.com/derkork/simplegen/issues/18)). For most filters this should be a drop-in-replacement however some filters may not work anymore. See the [Nashorn Migration Guide](https://github.com/graalvm/graaljs/blob/master/docs/user/NashornMigrationGuide.md) for details. Nashorn compatibility mode is enabled.
+* The second argument for script filters is no longer an instance of `com.hubspot.jinjava.interpret.JinjavaInterpreter` but rather a function which allows you to resolve template variables: 
     ```javascript
     // old
     function myFilter(input, interpreter, args) {
@@ -219,6 +221,9 @@ transformations:
         var templateVariable = resolve('variableName');
     }
     ```
+
+### Added
+* Due to the migration to GraalVM there is now a `console.log` command available inside the JavaScript filters which can be used to output debug information ([#19](https://github.com/derkork/simplegen/issues/19))
 ### Security
 * Updated `jackson` libraries to mitigate various CVEs.
 * Updated `jinjava` library to mitigate CVE-2018-18893.
