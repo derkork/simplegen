@@ -325,6 +325,12 @@
                             <goals>
                                 <goal>compile</goal>
                             </goals>
+                            <configuration>
+                                <args>
+                                    <!-- compile against the Java 8 API, so the result runs on Java 8 even when built on a newer JDK -->
+                                    <arg>-Xjdk-release=1.8</arg>
+                                </args>
+                            </configuration>
                         </execution>
                         <execution>
                             <id>test-compile</id>
