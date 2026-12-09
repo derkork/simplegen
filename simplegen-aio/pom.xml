@@ -72,14 +72,6 @@
                 <groupId>org.jetbrains.kotlin</groupId>
             </plugin>
 
-            <!-- The AIO package is not supposed to go Maven Central -->
-            <plugin>
-                <groupId>org.sonatype.plugins</groupId>
-                <artifactId>nexus-staging-maven-plugin</artifactId>
-                <configuration>
-                    <skipStaging>true</skipStaging>
-                </configuration>
-            </plugin>
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
