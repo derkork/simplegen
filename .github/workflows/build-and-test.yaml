@@ -24,4 +24,12 @@ jobs:
           # fall back to the last cache when a pom changes, so only new dependencies are downloaded
           restore-keys: ${{ runner.os }}-m2-
       - name: Build with Maven
-        run: mvn -B package
+        # install, so the example below can use the plugin from this build
+        run: mvn -B install
+      - name: Build the maven example
+        # use the plugin version from this build, not the one in the example's pom
+        run: |
+          VERSION=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          mvn -B -f simplegen-maven-example/pom.xml install -Dsimplegen-version="$VERSION"
+      - name: Keep own artifacts out of the Maven cache
+        run: rm -rf ~/.m2/repository/com/ancientlightstudios
