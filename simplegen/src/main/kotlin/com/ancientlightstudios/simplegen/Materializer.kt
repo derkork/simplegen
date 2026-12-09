@@ -161,7 +161,7 @@ class Materializer(private val fileResolver: FileResolver) {
         }
 
         val result = mutableListOf<DependencyObject<MaterializedTransformation>>()
-        for (node in nodes as Iterable<*>) {
+        for (node in nodes) {
 
             node ?: throw IllegalStateException("Unexpected null node.")
 

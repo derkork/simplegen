@@ -32,7 +32,7 @@ class ScriptFilter(val source: String, script: String, private val function: Str
 
             return context.getBindings("js").getMember(function).execute(obj, ProxyExecutable { arguments ->
                 interpreter?.resolveELExpression(arguments[0].asString(), interpreter.lineNumber)
-            }, args).`as`(Object::class.java)
+            }, args).`as`(Any::class.java)
         }
         catch(e: PolyglotException) {
             throw ScriptException(e.message, source, e.sourceLocation?.startLine ?: -1, e.sourceLocation?.startColumn ?: -1 )

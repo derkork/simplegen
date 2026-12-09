@@ -10,7 +10,8 @@ class HtmlParser : DataParser {
     lateinit var settings: Map<String, Any>
 
     override fun init(configuration: Map<String, Any>) {
-        // csv settings are map below the "csv" key in the configuration
+        // html settings are map below the "html" key in the configuration
+        @Suppress("UNCHECKED_CAST")
         settings = configuration["html"] as? Map<String, Any> ?: mapOf()
     }
 

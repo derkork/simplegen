@@ -42,7 +42,7 @@ class Transformation(
         // if nodes is just a string, we assume it to be a jsonpath expression,
         // if it is a map, we extract the expression and the type from the map
         return when (nodes) {
-            is String -> NodesSpec(nodes as String, "jsonpath")
+            is String -> NodesSpec(nodes, "jsonpath")
             is Map<*, *> -> {
                 val expression = nodes["expression"] as? String ?: ""
                 val type = nodes["type"] as? String ?: "jsonpath"
