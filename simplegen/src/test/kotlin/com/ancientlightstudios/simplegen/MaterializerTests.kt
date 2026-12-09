@@ -42,4 +42,20 @@ class MaterializerTests : BehaviorSpec({
         }
     }
 
+    Given("i have a test configuration with a glob pattern as plain data string") {
+        val configuration = ConfigurationReader.readConfiguration(getTestConfigGlob().inputStream(), getTestConfigGlob().path, getTestConfigGlob().lastModified())
+        val materializer = Materializer(SimpleFileResolver(getResourcesRoot()))
+
+        When("materializing the configuration") {
+            val result = materializer.materialize(configuration)
+
+            Then("yields merged data from all matching files") {
+                result shouldHaveSize 1
+                val someData = result[0].item.data["some_data"] as Map<*, *>
+                someData["foo"] shouldBe "is foo"
+                someData["narf"] shouldBe "is narf"
+            }
+        }
+    }
+
 })
