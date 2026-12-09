@@ -121,7 +121,7 @@
             <dependency>
                 <groupId>com.hubspot.jinjava</groupId>
                 <artifactId>jinjava</artifactId>
-                <version>2.5.4</version>
+                <version>2.7.6</version>
                 <exclusions>
                     <!-- only needed at compile time of jinjava, duplicates the jsr305 classes from guava -->
                     <exclusion>
