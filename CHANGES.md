@@ -56,8 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SimplegGen now gives better error/warning messages for a variety of cases.
 
 ## [5.0.0] - 2022-11-28
-### Changed
-- **Breaking change**: The [HTML](simplegen-dataformat-html/README.md) parser no longer tries to merge parsed HTML files as this doesn't make sense for HTML files. Instead, it will return a list of parsed HTML files. This is a breaking change because the output of the HTML parser is now a list instead of a single object. 
+### Breaking changes
+- The [HTML](simplegen-dataformat-html/README.md) parser no longer tries to merge parsed HTML files as this doesn't make sense for HTML files. Instead, it will return a list of parsed HTML files. This is a breaking change because the output of the HTML parser is now a list instead of a single object. 
 
 ### Added
 - The HTML parser can now add the nested HTML subtree to the parsed data under the `@nestedHtml` property. This is useful if you want to get the full text of an HTML element including all nested elements. This is disabled by default and can be enabled by setting the `extractNestedHtml` option to `true`.
@@ -68,11 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ## [4.0.0] - 2022-11-25
-### Added
-- Added support for parsing [HTML](simplegen-dataformat-html/README.md) files.
-
-### Changed
-- **Breaking change**: The `resultPath` configuration option of the CSV parsing module has moved up one level and is now available for all data formats. This allows you to control where parsed data is mounted in the data tree:
+### Breaking changes
+- The `resultPath` configuration option of the CSV parsing module has moved up one level and is now available for all data formats. This allows you to control where parsed data is mounted in the data tree:
   ```yaml
   # before
   data:
@@ -87,6 +84,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
       mimeType: text/csv
       resultPath: some_data
   ```
+
+### Added
+- Added support for parsing [HTML](simplegen-dataformat-html/README.md) files.
+
 ### Fixed
 - Fixed a problem where the template engine could not load error messages when being run in the Maven plugin. This would lead to a less than helpful error message when a template error occurred.
 
@@ -119,26 +120,8 @@ transformations:
 * When the `nodes` property is missing or invalid, a more helpful error message is now printed. (fixes [#32](https://github.com/derkork/simplegen/issues/32)).
 
 ## [3.0.0] 2022-05-31
-### Added
-* You can now specify inline data directly in `config.yml`. This is useful if you use multi-stage code generation (e.g. generate a `config.yml` and then run SimpleGen on the generated configuration) or if you just have a simple generation need and don't want to use extra data files to have all generation settings in one place.
-
-  ```yaml
-  transformations:
-    - data:
-      - inline:
-          this: is
-          inline: data
-          it:
-            - can 
-            - be 
-            - arbitrarily
-            - nested: yaml         
-  ```
-
-  Note that inline data always needs to be a map. Inline data can be mixed with all other data input, so you can mix it with YAML files, TOML files or XML files.
-
-### Changed
-* **Breaking Change**: You can now configure nested interpretation in the template engine. With nested interpretation the template engine will re-evaluate the result of an expression until there is no more Jinja code in it. 
+### Breaking changes
+* You can now configure nested interpretation in the template engine. With nested interpretation the template engine will re-evaluate the result of an expression until there is no more Jinja code in it. 
 
   ```jinja2
   {% macro build_expression(value) %}
@@ -166,6 +149,24 @@ transformations:
     nestedInterpretationEnabled: true
   ```
   Before this setting was introduced, this was always enabled. I chose to disable it by default because it has a lot of sometimes puzzling side-effects and it has security implications if you run the code generator on input you do not have under control.
+
+### Added
+* You can now specify inline data directly in `config.yml`. This is useful if you use multi-stage code generation (e.g. generate a `config.yml` and then run SimpleGen on the generated configuration) or if you just have a simple generation need and don't want to use extra data files to have all generation settings in one place.
+
+  ```yaml
+  transformations:
+    - data:
+      - inline:
+          this: is
+          inline: data
+          it:
+            - can 
+            - be 
+            - arbitrarily
+            - nested: yaml         
+  ```
+
+  Note that inline data always needs to be a map. Inline data can be mixed with all other data input, so you can mix it with YAML files, TOML files or XML files.
 
 ### Security
 * Updated various library dependencies to mitigate security issues.
@@ -203,11 +204,9 @@ transformations:
 * Updated `ant` and `guava` dependencies to mitigate security issues.
 
 ## [2.0.0] - 2020-02-10
-### Added
-* Due to the migration to GraalVM there is now a `console.log` command available inside the JavaScript filters which can be used to output debug information ([#19](https://github.com/derkork/simplegen/issues/19))
-### Changed
-* **Breaking Change**: SimpleGen now uses GraalVM instead of Nashorn for evaluating custom script filters ([#18](https://github.com/derkork/simplegen/issues/18)). For most filters this should be a drop-in-replacement however some filters may not work anymore. See the [Nashorn Migration Guide](https://github.com/graalvm/graaljs/blob/master/docs/user/NashornMigrationGuide.md) for details. Nashorn compatibility mode is enabled.
-* **Breaking Change**: The second argument for script filters is no longer an instance of `com.hubspot.jinjava.interpret.JinjavaInterpreter` but rather a function which allows you to resolve template variables: 
+### Breaking changes
+* SimpleGen now uses GraalVM instead of Nashorn for evaluating custom script filters ([#18](https://github.com/derkork/simplegen/issues/18)). For most filters this should be a drop-in-replacement however some filters may not work anymore. See the [Nashorn Migration Guide](https://github.com/graalvm/graaljs/blob/master/docs/user/NashornMigrationGuide.md) for details. Nashorn compatibility mode is enabled.
+* The second argument for script filters is no longer an instance of `com.hubspot.jinjava.interpret.JinjavaInterpreter` but rather a function which allows you to resolve template variables: 
     ```javascript
     // old
     function myFilter(input, interpreter, args) {
@@ -219,6 +218,9 @@ transformations:
         var templateVariable = resolve('variableName');
     }
     ```
+
+### Added
+* Due to the migration to GraalVM there is now a `console.log` command available inside the JavaScript filters which can be used to output debug information ([#19](https://github.com/derkork/simplegen/issues/19))
 ### Security
 * Updated `jackson` libraries to mitigate various CVEs.
 * Updated `jinjava` library to mitigate CVE-2018-18893.
