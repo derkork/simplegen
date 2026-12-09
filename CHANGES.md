@@ -3,6 +3,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]
+### Fixed
+- Glob patterns given as a plain string in `data` (e.g. `- data/**/*.yml`) work again. Since 3.1.0 a plain string was only resolved as a single file, so glob patterns silently yielded no data. A plain string is now resolved as a single file first and used as an include pattern if no such file exists.
+
+### Changed
+- Updated dependencies: Jackson 2.13.5, Guava 32.0.0-jre, Woodstox 5.4.0.
+
 ## [5.1.0] 2022-12-19
 ### Added
 - It is now possible to use Jinja2 expressions for selecting the nodes to process in a transformation. Until now only JSONPath was possible. With Jinja2 expression and the ability to use JavaScript filters it is now possible to select nodes in ways that were not possible with a JSONPath (e.g. only odd/even nodes, comparison with arbitrary injected values ,etc.) or to transform the selection:

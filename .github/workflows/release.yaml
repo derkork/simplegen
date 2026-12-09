@@ -4,21 +4,26 @@ on:
     # Sequence of patterns matched against refs/tags
     tags:
       - 'simplegen-*' # Push events to matching simplegen-*, i.e. simplegen-1.0, etc.
+
+permissions:
+  contents: write # needed to create the GitHub release
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Maven Central Repository
-        uses: actions/setup-java@v1
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: 1.8
+          distribution: temurin
+          java-version: '8'
           server-id: ossrh
-          server-username: MAVEN_USERNAME
-          server-password: MAVEN_PASSWORD
+          server-username-env-var: MAVEN_USERNAME
+          server-password-env-var: MAVEN_PASSWORD
           gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
-          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
 
       - name: Publish package
         run: mvn -B -Prelease deploy
@@ -28,24 +33,11 @@ jobs:
           MAVEN_PASSWORD: ${{ secrets.OSSRH_TOKEN }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
 
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Create release and upload bundle
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          ./simplegen-aio/target/simplegen-bundle.jar
+          --title "Release $GITHUB_REF_NAME"
+          --notes "See CHANGES.md for the full change log."
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          body: "See CHANGES.md for the full change log."
-          release_name: Release ${{ github.ref }}
-          draft: false
-          prerelease: false
-
-      - name: Upload Release Asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./simplegen-aio/target/simplegen-bundle.jar
-          asset_name: simplegen-bundle.jar
-          asset_content_type: application/java-archive
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

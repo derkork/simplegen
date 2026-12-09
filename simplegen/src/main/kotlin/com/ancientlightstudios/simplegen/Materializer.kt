@@ -46,6 +46,9 @@ class Materializer(private val fileResolver: FileResolver) {
                 }
             } else {
                 dataMaps.addAll(listOf(item).flatMap { dataSpec ->
+                    // set when a plain data string is not a single file, so it is used as an include pattern.
+                    var fileAsIncludePattern: String? = null
+
                     // a single file was given as data source, this can be a relative path.
                     if (dataSpec.file != null) {
                         val parsedFile = templateEngine.execute(
@@ -59,7 +62,10 @@ class Materializer(private val fileResolver: FileResolver) {
                             return@flatMap listOf(MaterializedFile(resolvedFile, null, dataSpec.resultPath, mapOf<String,Any>()))
                         }
                         catch(e:FileNotResolvedException) {
-                            log.warn("Data file '${parsedFile}' could not be resolved. Ignoring this file.")
+                            // not a single file, so fall through and treat it as an include pattern.
+                            // if that yields no files either, a warning is logged below.
+                            log.debug("Data file '${parsedFile}' is not a single file, treating it as an include pattern.")
+                            fileAsIncludePattern = parsedFile
                         }
                     }
 
@@ -71,7 +77,7 @@ class Materializer(private val fileResolver: FileResolver) {
                         )
                     )
 
-                    val includes = dataSpec.includes.map { file ->
+                    val includes = if (fileAsIncludePattern != null) listOf(fileAsIncludePattern) else dataSpec.includes.map { file ->
                         templateEngine.execute(
                             TemplateEngineJob(
                                 "${configuration.origin} -> transformations -> data -> includes",
@@ -104,7 +110,7 @@ class Materializer(private val fileResolver: FileResolver) {
                     val resolvedFiles = customResolver.resolve(includes, excludes)
                     if (resolvedFiles.isEmpty()) {
                         log.warn("No data files could be resolved for basePath '${dataSpec.basePath}', " +
-                                "includes '${dataSpec.includes.joinToString(",") }," +
+                                "includes '${includes.joinToString(",") }," +
                                 "excludes '${dataSpec.excludes.joinToString("")} . Ignoring this data source.")
                     }
 

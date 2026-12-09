@@ -7,6 +7,8 @@ import java.io.File
 fun getTestConfig(): File = File(JsonUtilTests::class.java.getResource("/test_config.yml").toURI())
 fun getTestConfigRelative(): File = File(JsonUtilTests::class.java.getResource("/test_config_relative.yml").toURI())
 
+fun getTestConfigGlob(): File = File(JsonUtilTests::class.java.getResource("/test_config_glob.yml").toURI())
+
 fun getResourcesRoot(): String = getTestConfig().parent
 fun getResourcesRootFile(): File = getTestConfig().parentFile
 
